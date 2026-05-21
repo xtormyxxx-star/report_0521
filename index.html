@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>일일 품질 점검 입력</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Inter & Noto Sans KR) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 아이콘 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* 변수 설정: 제공 이미지의 핵심 뉴모피즘 컬러 코드 추출 */
+        :root {
+            --bg-color: #1e1e35;        /* 전체 베이스 백그라운드 */
+            --card-bg: #242442;         /* 튀어나와 보이는 뉴모피즘 카드 배경 */
+            --input-bg: #19192c;        /* 파여 있는 입력 필드 배경 */
+            --shadow-dark: #121221;     /* 어두운 입체 음영 */
+            --shadow-light: #2d2d53;    /* 밝은 반사 하이라이트 */
+            --accent-color: #5d5fef;    /* 포인트 블루/바이올렛 */
+            --accent-glow: rgba(93, 95, 239, 0.45);
+            --text-bright: #ffffff;
+            --text-muted: #8e90b3;      /* 차분한 서브 텍스트 */
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-bright);
+        }
+
+        /* 뉴모피즘 양각 효과 (Flat/Raised) */
+        .neu-flat {
+            background: var(--card-bg);
+            box-shadow: 6px 6px 16px var(--shadow-dark), 
+                        -6px -6px 16px var(--shadow-light);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        /* 뉴모피즘 음각 효과 (Sunken/Inset) */
+        .neu-sunken {
+            background: var(--input-bg);
+            box-shadow: inset 4px 4px 8px var(--shadow-dark), 
+                        inset -4px -4px 8px rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(0, 0, 0, 0.15);
+        }
+
+        /* 일반 뉴모피즘 버튼 스타일 */
+        .neu-button {
+            background: var(--card-bg);
+            box-shadow: 4px 4px 10px var(--shadow-dark), 
+                        -4px -4px 10px var(--shadow-light);
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .neu-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 5px 5px 12px var(--shadow-dark), 
+                        -5px -5px 12px var(--shadow-light);
+            filter: brightness(1.1);
+        }
+        .neu-button:active {
+            transform: translateY(1px);
+            box-shadow: inset 3px 3px 6px var(--shadow-dark), 
+                        inset -3px -3px 6px var(--shadow-light);
+        }
+
+        /* 포인트 액센트 버튼 스타일 (이미지 오른쪽 하단 토글/화살표 스타일 참고) */
+        .neu-button-accent {
+            background: var(--accent-color);
+            box-shadow: 4px 4px 12px var(--shadow-dark), 
+                        -4px -4px 12px rgba(93, 95, 239, 0.2),
+                        0 0 8px var(--accent-glow);
+            transition: all 0.25s ease;
+        }
+        .neu-button-accent:hover {
+            background: #6e70f7;
+            box-shadow: 5px 5px 15px var(--shadow-dark), 
+                        -5px -5px 15px rgba(93, 95, 239, 0.3),
+                        0 0 14px var(--accent-glow);
+        }
+        .neu-button-accent:active {
+            box-shadow: inset 3px 3px 6px rgba(0, 0, 0, 0.4), 
+                        0 0 6px var(--accent-glow);
+        }
+
+        /* 둥근 원형 버튼 (이미지 미디어 컨트롤 룩앤필) */
+        .neu-circle-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--card-bg);
+            box-shadow: 3px 3px 8px var(--shadow-dark), 
+                        -3px -3px 8px var(--shadow-light);
+            transition: all 0.2s ease;
+        }
+        .neu-circle-btn:hover {
+            box-shadow: 4px 4px 10px var(--shadow-dark), 
+                        -4px -4px 10px var(--shadow-light);
+            color: var(--accent-color);
+        }
+        .neu-circle-btn:active {
+            box-shadow: inset 2px 2px 5px var(--shadow-dark), 
+                        inset -2px -2px 5px var(--shadow-light);
+        }
+
+        /* 커스텀 포커스 가이드라인 */
+        .neu-focus:focus {
+            outline: none;
+            box-shadow: inset 2px 2px 4px var(--shadow-dark), 
+                        inset -2px -2px 4px var(--shadow-light),
+                        0 0 0 2px var(--accent-color);
+        }
+
+        /* 스크롤바 커스텀 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--shadow-light);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-color);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- 상단 헤더 영역 -->
+    <header class="border-b border-slate-900/50 bg-[#1e1e35]/90 backdrop-blur sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="neu-circle-btn text-[#5d5fef]">
+                    <i class="fa-solid fa-industry"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                        스마트 품질 관리 시스템
+                    </h1>
+                    <p class="text-[10px] text-[#8e90b3] tracking-widest uppercase font-mono">Smart Quality Control</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4 text-xs text-[#8e90b3] bg-[#19192c] px-4 py-2 rounded-xl border border-white/5 shadow-inner">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-white font-medium">설비 연결 정상</span>
+                </div>
+                <div class="text-slate-700">|</div>
+                <div id="live-clock" class="font-mono text-white">Loading...</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- 토스트 알림 메시지 컨테이너 -->
+        <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+        <!-- 상단 대시보드 요약 정보 카드 (이미지 디자인 모티프 차용) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- 금일 등록 건수 -->
+            <div class="neu-flat p-6 rounded-2xl flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-[#8e90b3]">금일 등록 건수</p>
+                    <p id="stats-total" class="text-3xl font-extrabold text-white mt-2">0건</p>
+                </div>
+                <div class="neu-circle-btn text-white text-lg">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                </div>
+            </div>
+
+            <!-- 정상 판정 비율 (이미지 좌측 하단 '85.5%' 뮤직 바 차트 느낌으로 리디자인) -->
+            <div class="neu-flat p-6 rounded-2xl flex items-center justify-between">
+                <div class="flex-1">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-[#8e90b3]">정상 판정 비율</p>
+                    <div class="flex items-baseline gap-2 mt-2">
+                        <span id="stats-normal-ratio" class="text-3xl font-extrabold text-[#5d5fef]">0%</span>
+                        <span class="text-[10px] text-emerald-400 font-mono"><i class="fa-solid fa-caret-up"></i> 양호</span>
+                    </div>
+                </div>
+                <!-- 이미지 속 이퀄라이저 모양의 사운드 웨이브 미니 비주얼라이저 구현 -->
+                <div class="flex items-end gap-1 h-8 px-2">
+                    <span class="w-1 bg-[#5d5fef] rounded-full animate-pulse h-6"></span>
+                    <span class="w-1 bg-[#5d5fef] rounded-full animate-pulse h-4" style="animation-delay: 0.15s"></span>
+                    <span class="w-1 bg-[#5d5fef] rounded-full animate-pulse h-7" style="animation-delay: 0.3s"></span>
+                    <span class="w-1 bg-[#5d5fef] rounded-full animate-pulse h-3" style="animation-delay: 0.45s"></span>
+                </div>
+            </div>
+
+            <!-- 이상 감지 상태 -->
+            <div class="neu-flat p-6 rounded-2xl flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-[#8e90b3]">이상 감지(미달/초과)</p>
+                    <p id="stats-anomaly" class="text-3xl font-bold text-rose-500 mt-2">0건</p>
+                </div>
+                <div class="neu-circle-btn text-rose-500 text-lg">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- 왼쪽 영역: 점검 결과 입력 카드 (5 cols) -->
+            <section class="lg:col-span-5">
+                <div class="neu-flat rounded-3xl overflow-hidden">
+                    <div class="bg-slate-900/40 px-6 py-4 border-b border-white/5 flex items-center gap-2.5">
+                        <span class="text-[#5d5fef]"><i class="fa-solid fa-square-poll-horizontal text-lg"></i></span>
+                        <h2 class="font-bold text-base text-white">일일 품질 점검 입력</h2>
+                    </div>
+                    
+                    <form id="quality-form" class="p-6 space-y-5" novalidate>
+                        <!-- 필수 입력 부족 에러 메세지 컴포넌트 -->
+                        <div id="validation-summary" class="hidden bg-rose-500/10 border border-rose-500/20 p-4 rounded-xl">
+                            <div class="flex items-start gap-3">
+                                <i class="fa-solid fa-circle-xmark text-rose-500 mt-0.5"></i>
+                                <div>
+                                    <p class="text-xs font-bold text-white">입력 정보를 확인해 주세요.</p>
+                                    <p class="text-[10px] text-rose-300 mt-0.5">빨간색 테두리로 강조된 필수 정보를 모두 채우셔야 합니다.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 1. 점검일 & 작업자명 -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="inspect-date" class="block text-[11px] font-bold text-[#8e90b3] uppercase tracking-wider mb-1.5">
+                                    점검일 <span class="text-rose-500">*</span>
+                                </label>
+                                <input type="date" id="inspect-date" required
+                                       class="neu-sunken neu-focus w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                            </div>
+                            <div>
+                                <label for="operator-name" class="block text-[11px] font-bold text-[#8e90b3] uppercase tracking-wider mb-1.5">
+                                    작업자명 <span class="text-rose-500">*</span>
+                                </label>
+                                <input type="text" id="operator-name" placeholder="홍길동" required
+                                       class="neu-sunken neu-focus w-full px-3.5 py-2.5 rounded-xl text-xs text-white placeholder-slate-600">
+                            </div>
+                        </div>
+
+                        <!-- 2. 생산라인 & 제품명 -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="production-line" class="block text-[11px] font-bold text-[#8e90b3] uppercase tracking-wider mb-1.5">
+                                    생산라인 <span class="text-rose-500">*</span>
+                                </label>
+                                <div class="relative">
+                                    <select id="production-line" required
+                                            class="neu-sunken neu-focus w-full px-3.5 py-2.5 rounded-xl text-xs text-white appearance-none cursor-pointer">
+                                        <option value="">선택하세요</option>
+                                        <option value="A라인 (사출)">A라인 (사출)</option>
+                                        <option value="B라인 (조립)">B라인 (조립)</option>
+                                        <option value="C라인 (포장)">C라인 (포장)</option>
+                                        <option value="D라인 (특수)">D라인 (특수)</option>
+                                    </select>
+                                    <div class="absolute inset-y-0 right-3 flex items-center pointer-events-none text-xs text-[#8e90b3]">
+                                        <i class="fa-solid fa-chevron-down"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="product-name" class="block text-[11px] font-bold text-[#8e90b3] uppercase tracking-wider mb-1.5">
+                                    제품명 <span class="text-rose-500">*</span>
+                                </label>
+                                <input type="text" id="product-name" placeholder="스마트센서 S3" required
+                                       class="neu-sunken neu-focus w-full px-3.5 py-2.5 rounded-xl text-xs text-white placeholder-slate-600">
+                            </div>
+                        </div>
+
+                        <!-- 3. 기준값 영역 (하한값, 상한값) -->
+                        <div class="p-4 bg-slate-900/20 rounded-2xl border border-white/5 shadow-inner">
+                            <h3 class="text-[10px] font-extrabold text-[#8e90b3] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                                <i class="fa-solid fa-sliders text-[#5d5fef]"></i> 검사 표준 규격값 설정
+                            </h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label for="lower-limit" class="block text-[10px] font-bold text-slate-400 mb-1">
+                                        기준하한값 <span class="text-rose-500">*</span>
+                                    </label>
+                                    <input type="number" id="lower-limit" placeholder="0.00" step="any" required
+                                           class="neu-sunken neu-focus w-full px-3 py-2 rounded-lg text-xs text-white placeholder-slate-700">
+                                </div>
+                                <div>
+                                    <label for="upper-limit" class="block text-[10px] font-bold text-slate-400 mb-1">
+                                        기준상한값 <span class="text-rose-500">*</span>
+                                    </label>
+                                    <input type="number" id="upper-limit" placeholder="10.00" step="any" required
+                                           class="neu-sunken neu-focus w-full px-3 py-2 rounded-lg text-xs text-white placeholder-slate-700">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4. 실측값 및 실시간 판정 영역 -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                            <div>
+                                <label for="measured-value" class="block text-xs font-bold text-[#8e90b3] mb-1.5">
+                                    실측 측정값 입력 <span class="text-rose-500">*</span>
+                                </label>
+                                <input type="number" id="measured-value" placeholder="0.00" step="any" required
+                                       class="neu-sunken neu-focus w-full px-4 py-3 rounded-xl text-base font-bold text-white placeholder-slate-700">
+                            </div>
+                            <!-- 자동 판정 뷰 카드 (이미지의 토글 버튼 스타일 활용) -->
+                            <div class="flex flex-col justify-end">
+                                <span class="block text-[11px] font-bold text-[#8e90b3] mb-1.5">실시간 자동 판정</span>
+                                <div id="judgment-card" class="neu-sunken rounded-xl px-4 py-3 flex items-center justify-center gap-2.5 font-bold text-sm h-[50px] transition-all duration-300">
+                                    <i id="judgment-icon" class="fa-solid fa-circle-question text-slate-500"></i>
+                                    <span id="judgment-text" class="text-slate-500">값 대기 중</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 5. 특이사항 -->
+                        <div>
+                            <label for="remarks" class="block text-[11px] font-bold text-[#8e90b3] uppercase tracking-wider mb-1.5">
+                                특이사항 (선택)
+                            </label>
+                            <textarea id="remarks" rows="2" placeholder="공정 지연 사유 및 특이 가공 이력을 기록하세요."
+                                      class="neu-sunken neu-focus w-full px-3.5 py-2.5 rounded-xl text-xs text-white placeholder-slate-600 resize-none"></textarea>
+                        </div>
+
+                        <!-- 6. 동작 버튼 영역 -->
+                        <div class="pt-2 flex gap-4">
+                            <button type="button" id="btn-reset" class="neu-button flex-1 text-[#8e90b3] font-semibold py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-arrow-rotate-left"></i> 초기화
+                            </button>
+                            <button type="submit" class="neu-button-accent flex-[2] text-white font-bold py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-circle-check"></i> 점검 등록 완료
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- 오른쪽 영역: 점검 결과 이력 테이블 (7 cols) -->
+            <section class="lg:col-span-7 flex flex-col gap-6">
+                <div class="neu-flat rounded-3xl overflow-hidden flex-grow flex flex-col">
+                    <div class="bg-slate-900/40 px-6 py-4 border-b border-white/5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-[#5d5fef]"><i class="fa-solid fa-list-check text-lg"></i></span>
+                            <h2 class="font-bold text-base text-white">품질 점검 누적 이력</h2>
+                        </div>
+                        <div class="flex gap-2 w-full sm:w-auto">
+                            <!-- CSV 내보내기 버튼 -->
+                            <button id="btn-export" class="neu-button text-[#5d5fef] text-[10px] font-bold px-3 py-2 rounded-lg flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-excel"></i> CSV 저장
+                            </button>
+                            <!-- 이력 전체 삭제 버튼 -->
+                            <button id="btn-clear" class="neu-button text-rose-400 text-[10px] font-bold px-3 py-2 rounded-lg flex items-center gap-1.5">
+                                <i class="fa-solid fa-trash-can"></i> 전체삭제
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 이력 테이블 필터/검색 (이미지 상단의 드롭다운 및 검색 컨셉 매칭) -->
+                    <div class="p-4 border-b border-slate-900/50 bg-[#1e1e35]/40 flex flex-col sm:flex-row gap-4 justify-between">
+                        <div class="relative flex-1">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 text-xs">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </span>
+                            <input type="text" id="search-input" placeholder="작업자 또는 제품명 검색..."
+                                   class="neu-sunken neu-focus w-full pl-9 pr-4 py-2.5 rounded-xl text-xs text-white placeholder-slate-600">
+                        </div>
+                        <div class="relative">
+                            <select id="filter-line" class="neu-sunken neu-focus w-full sm:w-44 px-3.5 py-2.5 rounded-xl text-xs text-white appearance-none cursor-pointer">
+                                <option value="ALL">모든 생산라인</option>
+                                <option value="A라인 (사출)">A라인 (사출)</option>
+                                <option value="B라인 (조립)">B라인 (조립)</option>
+                                <option value="C라인 (포장)">C라인 (포장)</option>
+                                <option value="D라인 (특수)">D라인 (특수)</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-3 flex items-center pointer-events-none text-xs text-[#8e90b3]">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 데이터 테이블 본문 영역 -->
+                    <div class="overflow-x-auto flex-grow max-h-[500px]">
+                        <table class="min-w-full text-left">
+                            <thead class="bg-slate-900/30 text-[#8e90b3] text-[10px] font-bold uppercase tracking-wider sticky top-0 z-10 border-b border-white/5">
+                                <tr>
+                                    <th class="px-4 py-3.5">점검일</th>
+                                    <th class="px-4 py-3.5">라인 / 작업자</th>
+                                    <th class="px-4 py-3.5">제품명</th>
+                                    <th class="px-4 py-3.5 text-right">규격 (하한/상한)</th>
+                                    <th class="px-4 py-3.5 text-right">측정값</th>
+                                    <th class="px-4 py-3.5 text-center">판정</th>
+                                    <th class="px-4 py-3.5 text-center">관리</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body" class="divide-y divide-white/5 text-xs text-slate-300">
+                                <!-- 동적 템플릿 렌더링 -->
+                            </tbody>
+                        </table>
+
+                        <!-- 빈 상태 표현식 -->
+                        <div id="no-data-alert" class="hidden flex flex-col items-center justify-center py-24 px-4 text-[#8e90b3]">
+                            <i class="fa-solid fa-folder-open text-4xl mb-4 text-[#2d2d53]"></i>
+                            <p class="font-bold text-sm text-white">등록된 품질 데이터가 없습니다.</p>
+                            <p class="text-[11px] mt-1 text-[#8e90b3]">점검 양식을 작성하여 실측 결과를 등록해 주세요.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 하단 라이선스/푸터 영역 -->
+    <footer class="bg-slate-950/40 text-slate-600 py-6 border-t border-slate-900/80 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-[10px] tracking-wide uppercase font-mono">
+            <p>© 2026 Smart Industrial Quality Management Platform. All rights reserved.</p>
+            <div class="flex gap-4">
+                <a href="#" class="hover:text-white transition">Privacy Policy</a>
+                <a href="#" class="hover:text-white transition">Manual</a>
+                <a href="#" class="hover:text-white transition">Admin Inquiry</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 인터랙티브 스크립트 작성 -->
+    <script>
+        // DOM 핸들러 매핑
+        const qualityForm = document.getElementById('quality-form');
+        const inspectDateInput = document.getElementById('inspect-date');
+        const operatorNameInput = document.getElementById('operator-name');
+        const productionLineInput = document.getElementById('production-line');
+        const productNameInput = document.getElementById('product-name');
+        const lowerLimitInput = document.getElementById('lower-limit');
+        const upperLimitInput = document.getElementById('upper-limit');
+        const measuredValueInput = document.getElementById('measured-value');
+        const remarksInput = document.getElementById('remarks');
+
+        // 판정 가시화 박스
+        const judgmentCard = document.getElementById('judgment-card');
+        const judgmentIcon = document.getElementById('judgment-icon');
+        const judgmentText = document.getElementById('judgment-text');
+        
+        // 상단 현황판 통계값
+        const statsTotal = document.getElementById('stats-total');
+        const statsNormalRatio = document.getElementById('stats-normal-ratio');
+        const statsAnomaly = document.getElementById('stats-anomaly');
+
+        // 이력 목록 관련
+        const historyTableBody = document.getElementById('history-table-body');
+        const noDataAlert = document.getElementById('no-data-alert');
+        const searchInput = document.getElementById('search-input');
+        const filterLine = document.getElementById('filter-line');
+        const validationSummary = document.getElementById('validation-summary');
+        
+        // 기능 트리거 버튼군
+        const btnReset = document.getElementById('btn-reset');
+        const btnClear = document.getElementById('btn-clear');
+        const btnExport = document.getElementById('btn-export');
+
+        // 영구 저장 장치 (LocalStorage) 동기화 메모리 초기화
+        let records = JSON.parse(localStorage.getItem('quality_records')) || [];
+
+        // 화면 기동 시 디폴트 처리
+        window.addEventListener('load', () => {
+            // 금일 기준 날짜 자동 바인딩
+            const today = new Date().toISOString().split('T')[0];
+            inspectDateInput.value = today;
+            
+            updateDashboard();
+            startLiveClock();
+        });
+
+        // 실시간 클럭 연산 루프
+        function startLiveClock() {
+            const liveClock = document.getElementById('live-clock');
+            const updateClock = () => {
+                const now = new Date();
+                const formatted = now.getFullYear() + '년 ' +
+                    String(now.getMonth() + 1).padStart(2, '0') + '월 ' +
+                    String(now.getDate()).padStart(2, '0') + '일 ' +
+                    String(now.getHours()).padStart(2, '0') + '시 ' +
+                    String(now.getMinutes()).padStart(2, '0') + '분 ' +
+                    String(now.getSeconds()).padStart(2, '0') + '초';
+                liveClock.innerHTML = `<i class="fa-regular fa-clock mr-1.5 text-[#5d5fef]"></i>${formatted}`;
+            };
+            updateClock();
+            setInterval(updateClock, 1000);
+        }
+
+        // 상태 유효성 및 규격 자동 검증기
+        function getJudgment(measured, lower, upper) {
+            if (measured === null || lower === null || upper === null || isNaN(measured) || isNaN(lower) || isNaN(upper)) {
+                return { text: "값 대기 중", status: "none" };
+            }
+            if (measured < lower) {
+                return { text: "미달 (이상)", status: "low" };
+            } else if (measured > upper) {
+                return { text: "초과 (이상)", status: "high" };
+            } else {
+                return { text: "정상 (양호)", status: "normal" };
+            }
+        }
+
+        // 실시간 양방향 판정 바인딩
+        function calculateAndRenderRealtimeJudgment() {
+            const measured = parseFloat(measuredValueInput.value);
+            const lower = parseFloat(lowerLimitInput.value);
+            const upper = parseFloat(upperLimitInput.value);
+
+            const result = getJudgment(measured, lower, upper);
+
+            // 판정 박스 리셋 및 모던 컬러 글로우 스타일 동적 교체
+            judgmentCard.className = "rounded-xl px-4 py-3 flex items-center justify-center gap-2.5 font-bold text-sm h-[50px] transition-all duration-300 ";
+            
+            if (result.status === "none") {
+                judgmentCard.classList.add("neu-sunken", "text-slate-500");
+                judgmentIcon.className = "fa-solid fa-circle-question text-slate-600";
+                judgmentText.textContent = "값 대기 중";
+            } else if (result.status === "normal") {
+                // 정상 상태: 라벤더/그린 혼합 소프트 글로우 룩앤필
+                judgmentCard.classList.add("bg-emerald-500/10", "border", "border-emerald-500/30", "text-emerald-400");
+                judgmentCard.style.boxShadow = "inset 2px 2px 5px rgba(0,0,0,0.5), 0 0 10px rgba(16, 185, 129, 0.2)";
+                judgmentIcon.className = "fa-solid fa-circle-check text-emerald-400";
+                judgmentText.textContent = "정상";
+            } else if (result.status === "low") {
+                // 하한 미달 상태: 로즈 경고 룩앤필
+                judgmentCard.classList.add("bg-rose-500/10", "border", "border-rose-500/30", "text-rose-400");
+                judgmentCard.style.boxShadow = "inset 2px 2px 5px rgba(0,0,0,0.5), 0 0 10px rgba(244, 63, 94, 0.2)";
+                judgmentIcon.className = "fa-solid fa-triangle-exclamation text-rose-400";
+                judgmentText.textContent = "미달";
+            } else if (result.status === "high") {
+                // 상한 초과 상태: 황색 경고 룩앤필
+                judgmentCard.classList.add("bg-amber-500/10", "border", "border-amber-500/30", "text-amber-400");
+                judgmentCard.style.boxShadow = "inset 2px 2px 5px rgba(0,0,0,0.5), 0 0 10px rgba(245, 158, 11, 0.2)";
+                judgmentIcon.className = "fa-solid fa-triangle-exclamation text-amber-400";
+                judgmentText.textContent = "초과";
+            }
+        }
+
+        // 실시간 인풋 이벤트 연동
+        measuredValueInput.addEventListener('input', calculateAndRenderRealtimeJudgment);
+        lowerLimitInput.addEventListener('input', calculateAndRenderRealtimeJudgment);
+        upperLimitInput.addEventListener('input', calculateAndRenderRealtimeJudgment);
+
+        // 토스트 알림 메시지 (alert 대용 비주얼 다이얼로그)
+        function showToast(message, type = "success") {
+            const toast = document.createElement('div');
+            // 뉴모피즘 스타일 토스트 알림 창 디자인
+            toast.className = `flex items-center gap-3 p-4 rounded-2xl shadow-2xl border text-xs max-w-sm pointer-events-auto transform transition duration-300 opacity-0 translate-y-2 bg-[#252546] border-white/5`;
+            
+            let iconHtml = '';
+            if (type === "success") {
+                toast.classList.add("shadow-[0_8px_30px_rgb(0,0,0,0.5)]");
+                iconHtml = `<span class="text-emerald-400 text-base"><i class="fa-solid fa-circle-check"></i></span>`;
+            } else if (type === "warning") {
+                toast.classList.add("shadow-[0_8px_30px_rgba(244,63,94,0.15)]");
+                iconHtml = `<span class="text-rose-400 text-base"><i class="fa-solid fa-circle-exclamation"></i></span>`;
+            } else if (type === "info") {
+                toast.classList.add("shadow-[0_8px_30px_rgba(93,95,239,0.15)]");
+                iconHtml = `<span class="text-[#5d5fef] text-base"><i class="fa-solid fa-circle-info"></i></span>`;
+            }
+
+            toast.innerHTML = `
+                ${iconHtml}
+                <div class="flex-1 font-medium text-white">${message}</div>
+                <button class="text-slate-500 hover:text-white transition focus:outline-none" onclick="this.parentElement.remove()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            `;
+
+            const container = document.getElementById('toast-container');
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove("opacity-0", "translate-y-2");
+                toast.classList.add("opacity-100", "translate-y-0");
+            }, 50);
+
+            setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y--2");
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3500);
+        }
+
+        // 전체 대시보드 통계 재계산 연산자
+        function updateDashboard() {
+            const totalCount = records.length;
+            statsTotal.textContent = `${totalCount}건`;
+
+            if (totalCount === 0) {
+                statsNormalRatio.textContent = "0%";
+                statsAnomaly.textContent = "0건";
+            } else {
+                const normalCount = records.filter(r => r.judgment === "정상").length;
+                const anomalyCount = totalCount - normalCount;
+                const normalRatio = Math.round((normalCount / totalCount) * 100);
+
+                statsNormalRatio.textContent = `${normalRatio}%`;
+                statsAnomaly.textContent = `${anomalyCount}건`;
+            }
+
+            renderTable();
+        }
+
+        // 이력 필터링 및 동적 렌더링 엔진
+        function renderTable() {
+            const searchValue = searchInput.value.toLowerCase().trim();
+            const filterValue = filterLine.value;
+
+            const filteredRecords = records.filter(record => {
+                const matchesSearch = record.operator.toLowerCase().includes(searchValue) || 
+                                      record.productName.toLowerCase().includes(searchValue);
+                const matchesFilter = filterValue === "ALL" || record.line === filterValue;
+                return matchesSearch && matchesFilter;
+            });
+
+            if (filteredRecords.length === 0) {
+                historyTableBody.innerHTML = '';
+                noDataAlert.classList.remove('hidden');
+                return;
+            }
+
+            noDataAlert.classList.add('hidden');
+
+            const tableRows = filteredRecords.map((record) => {
+                let badgeClass = '';
+                if (record.judgment === '정상') {
+                    badgeClass = 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
+                } else if (record.judgment === '미달') {
+                    badgeClass = 'bg-rose-500/10 text-rose-400 border-rose-500/20';
+                } else if (record.judgment === '초과') {
+                    badgeClass = 'bg-amber-500/10 text-amber-400 border-amber-500/20';
+                }
+
+                const remarksIcon = record.remarks ? `<i class="fa-solid fa-comment-dots text-[#8e90b3] ml-1.5 hover:text-[#5d5fef] cursor-help" title="${record.remarks}"></i>` : '';
+
+                return `
+                    <tr class="hover:bg-white/2 transition duration-150">
+                        <td class="px-4 py-3.5 whitespace-nowrap text-[11px] font-mono font-medium text-slate-500">${record.date}</td>
+                        <td class="px-4 py-3.5">
+                            <div class="text-xs font-bold text-white">${record.line}</div>
+                            <div class="text-[10px] text-[#8e90b3] mt-0.5">${record.operator}</div>
+                        </td>
+                        <td class="px-4 py-3.5">
+                            <div class="font-semibold text-slate-200 flex items-center">
+                                ${record.productName}
+                                ${remarksIcon}
+                            </div>
+                        </td>
+                        <td class="px-4 py-3.5 text-right font-mono text-[11px] text-[#8e90b3]">
+                            ${Number(record.lowerLimit).toFixed(2)} ~ ${Number(record.upperLimit).toFixed(2)}
+                        </td>
+                        <td class="px-4 py-3.5 text-right font-mono font-bold text-white">
+                            ${Number(record.value).toFixed(2)}
+                        </td>
+                        <td class="px-4 py-3.5 text-center whitespace-nowrap">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold border ${badgeClass}">
+                                ${record.judgment}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3.5 text-center whitespace-nowrap">
+                            <!-- 삭제 버튼: 라운드 뉴모피즘 서브 버튼 적용 -->
+                            <button onclick="deleteRecord('${record.id}')" class="text-slate-500 hover:text-rose-400 p-1.5 rounded-lg hover:bg-white/5 transition" title="삭제">
+                                <i class="fa-regular fa-trash-can text-xs"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            historyTableBody.innerHTML = tableRows;
+        }
+
+        // 데이터 등록 제출 파이프라인
+        qualityForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+
+            let hasError = false;
+            const requiredFields = [
+                inspectDateInput, operatorNameInput, productionLineInput, 
+                productNameInput, lowerLimitInput, upperLimitInput, measuredValueInput
+            ];
+
+            // 기존 하이라이트 복원
+            requiredFields.forEach(field => {
+                field.style.border = '';
+                field.style.backgroundColor = '';
+            });
+            validationSummary.classList.add('hidden');
+
+            // 필수값 확인 연산
+            requiredFields.forEach(field => {
+                if (!field.value || field.value.trim() === '') {
+                    field.style.border = '1px solid rgba(244, 63, 94, 0.5)';
+                    field.style.backgroundColor = 'rgba(244, 63, 94, 0.05)';
+                    hasError = true;
+                }
+            });
+
+            // 기준 범위 모순성 검증
+            if (!hasError) {
+                const lower = parseFloat(lowerLimitInput.value);
+                const upper = parseFloat(upperLimitInput.value);
+                if (lower > upper) {
+                    lowerLimitInput.style.border = '1px solid rgba(244, 63, 94, 0.5)';
+                    upperLimitInput.style.border = '1px solid rgba(244, 63, 94, 0.5)';
+                    showToast("상한값은 하한값보다 높아야 합니다.", "warning");
+                    return;
+                }
+            }
+
+            if (hasError) {
+                validationSummary.classList.remove('hidden');
+                showToast("필수 입력 항목을 확인해 주세요.", "warning");
+                return;
+            }
+
+            const measured = parseFloat(measuredValueInput.value);
+            const lower = parseFloat(lowerLimitInput.value);
+            const upper = parseFloat(upperLimitInput.value);
+            const judgmentResult = getJudgment(measured, lower, upper);
+
+            // 데이터 패킷 직렬화
+            const newRecord = {
+                id: 'REC-' + Date.now(),
+                date: inspectDateInput.value,
+                operator: operatorNameInput.value.trim(),
+                line: productionLineInput.value,
+                productName: productNameInput.value.trim(),
+                lowerLimit: lower,
+                upperLimit: upper,
+                value: measured,
+                judgment: judgmentResult.text.split(' ')[0],
+                remarks: remarksInput.value.trim()
+            };
+
+            records.unshift(newRecord);
+            localStorage.setItem('quality_records', JSON.stringify(records));
+
+            updateDashboard();
+            showToast("점검 결과가 등록되었습니다.", "success");
+
+            // 양식 재사용성을 지키기 위해 실측값 필드 등 일부만 롤백
+            measuredValueInput.value = '';
+            remarksInput.value = '';
+            calculateAndRenderRealtimeJudgment();
+        });
+
+        // 단일 로우 제거 액션
+        window.deleteRecord = function (id) {
+            records = records.filter(r => r.id !== id);
+            localStorage.setItem('quality_records', JSON.stringify(records));
+            updateDashboard();
+            showToast("선택하신 내역이 정상적으로 제거되었습니다.", "info");
+        };
+
+        // 완전 리셋 버튼 트리거
+        btnReset.addEventListener('click', () => {
+            const today = new Date().toISOString().split('T')[0];
+            
+            qualityForm.reset();
+            inspectDateInput.value = today;
+            
+            // 경고 표식 싹 지우기
+            const requiredFields = [
+                inspectDateInput, operatorNameInput, productionLineInput, 
+                productNameInput, lowerLimitInput, upperLimitInput, measuredValueInput
+            ];
+            requiredFields.forEach(field => {
+                field.style.border = '';
+                field.style.backgroundColor = '';
+            });
+            validationSummary.classList.add('hidden');
+
+            calculateAndRenderRealtimeJudgment();
+            showToast("입력 양식이 공란으로 갱신되었습니다.", "info");
+        });
+
+        // 전체 초기화 액션
+        btnClear.addEventListener('click', () => {
+            if (records.length === 0) {
+                showToast("초기화할 품질 점검 이력이 존재하지 않습니다.", "warning");
+                return;
+            }
+
+            const confirmAction = confirm("누적된 모든 품질 보고 정보가 브라우저에서 영구히 삭제됩니다.\n이 작업을 진행할까요?");
+            if (confirmAction) {
+                records = [];
+                localStorage.removeItem('quality_records');
+                updateDashboard();
+                showToast("모든 누적 정보가 삭제 완료되었습니다.", "info");
+            }
+        });
+
+        // 실시간 검색 엔진 매핑
+        searchInput.addEventListener('input', renderTable);
+        filterLine.addEventListener('change', renderTable);
+
+        // 내보내기 (BOM UTF-8 엑셀 연계 전용 CSV 파일 조립)
+        btnExport.addEventListener('click', () => {
+            if (records.length === 0) {
+                showToast("데이터를 먼저 입력해 주세요.", "warning");
+                return;
+            }
+
+            let csvContent = "\uFEFF"; // 한글 깨짐 방지 바이트 오더 마크 (BOM)
+            csvContent += "점검일,생산라인,작업자명,제품명,기준하한값,기준상한값,측정값,판정,특이사항\n";
+
+            records.forEach(r => {
+                const remarksClean = r.remarks ? r.remarks.replace(/"/g, '""') : '';
+                csvContent += `"${r.date}","${r.line}","${r.operator}","${r.productName}",${r.lowerLimit},${r.upperLimit},${r.value},"${r.judgment}","${remarksClean}"\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            
+            const fileDateStr = new Date().toISOString().split('T')[0];
+            
+            link.setAttribute("href", url);
+            link.setAttribute("download", `품질_점검_보고서_${fileDateStr}.csv`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast("보고서가 CSV 포맷으로 성공적으로 생성되었습니다.", "success");
+        });
+    </script>
+</body>
+</html>
